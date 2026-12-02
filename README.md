@@ -4,6 +4,8 @@ A booking app for a small dental clinic in Cairo. Patients pick a service, a dat
 
 **Live demo:** https://nile-smile-booking.vercel.app
 
+Link previews use `public/og.jpg` (1200x630) plus the Open Graph tags in `index.html`, so a shared link shows a card rather than a bare URL.
+
 ![Home page](docs/home.png)
 ![Booking flow](docs/booking.png)
 ![Admin](docs/admin.png)
