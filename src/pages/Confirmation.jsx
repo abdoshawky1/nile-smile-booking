@@ -1,11 +1,15 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { clinic, services, formatPrice } from '../data/clinic.js';
 import { findBooking } from '../lib/storage.js';
 import { formatLongDate, formatMinutes } from '../lib/dates.js';
 
 export default function Confirmation() {
   const { reference } = useParams();
+  const [params] = useSearchParams();
   const booking = findBooking(reference);
+  // The reschedule page sends people here with ?moved=1, so the heading can say
+  // what just happened instead of looking like a brand new booking.
+  const justMoved = params.get('moved') === '1';
 
   // The reference comes from the URL, so it may be mistyped or from another browser.
   if (!booking) {
@@ -25,11 +29,12 @@ export default function Confirmation() {
 
   const service = services.find((s) => s.id === booking.serviceId);
   const cancelled = booking.status === 'cancelled';
+  const lastMove = booking.changes?.at(-1);
 
   return (
     <section className="section">
       <div className="container booking">
-        <h1>{cancelled ? 'Booking cancelled' : 'You are booked in'}</h1>
+        <h1>{cancelled ? 'Booking cancelled' : justMoved && lastMove ? 'Your appointment is moved' : 'You are booked in'}</h1>
         <p className="reference">Reference: <strong>{booking.reference}</strong></p>
         <dl className="details">
           <div><dt>Service</dt><dd>{service.name} ({formatPrice(service.priceEgp)})</dd></div>
@@ -39,8 +44,16 @@ export default function Confirmation() {
           <div><dt>Phone</dt><dd>{booking.phone}</dd></div>
           <div><dt>Where</dt><dd>{clinic.address}</dd></div>
         </dl>
-        <p className="muted">Need to change something? Call {clinic.phone} and quote your reference.</p>
-        <Link to="/" className="btn btn-outline">Back to home</Link>
+        {justMoved && lastMove && (
+          <p className="muted">
+            It was {formatLongDate(lastMove.from.date)} at {formatMinutes(lastMove.from.startMin)} before.
+          </p>
+        )}
+        <p className="muted">Need to change something? You can move it yourself below, or call {clinic.phone} and quote your reference.</p>
+        <div className="btn-row">
+          {!cancelled && <Link to={`/reschedule/${booking.reference}`} className="btn">Change the time</Link>}
+          <Link to="/" className="btn btn-outline">Back to home</Link>
+        </div>
       </div>
     </section>
   );

@@ -37,6 +37,7 @@ nav a.active { color: var(--brand); }
 .btn-small { padding: .4rem 1rem; }
 .btn-outline { background: transparent; color: var(--brand); }
 .btn-outline:hover { color: #fff; }
+.btn-row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
 
 .hero { background: linear-gradient(135deg, #e3f4f5, #f7fcfc); padding: clamp(3rem, 10vw, 6rem) 0; }
 .hero h1 { max-width: 16ch; }
@@ -75,6 +76,9 @@ address { font-style: normal; margin-bottom: 1rem; }
 .muted { color: var(--muted); }
 select { width: 100%; padding: .75rem; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
 .summary { padding: 1rem; background: var(--bg-alt); border-radius: var(--radius); font-weight: 600; }
+.current { margin-bottom: 2rem; }
+.current h2 { font-size: 1.05rem; margin-top: 0; }
+.current p { margin: 0 0 .5rem; }
 
 .calendar { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }

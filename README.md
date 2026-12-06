@@ -1,6 +1,6 @@
 # Nile Smile Dental: online booking app
 
-A booking app for a small dental clinic in Cairo. Patients pick a service, a date and a free time slot, and get a reference number. The clinic sees all bookings in one table and can cancel them.
+A booking app for a small dental clinic in Cairo. Patients pick a service, a date and a free time slot, and get a reference number. They can move the appointment later and keep the same reference. The clinic sees all bookings in one table and can cancel them.
 
 **Live demo:** https://nile-smile-booking.vercel.app
 
@@ -19,6 +19,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 - Home page: services, prices, working hours, address.
 - Booking: choose a service, pick a date, pick an available time, enter name and Egyptian mobile number.
 - Confirmation page with a reference number (e.g. `NSD-687Z3H`).
+- **Change the time:** from the confirmation page, pick a new date and slot. The reference stays the same, the old time is freed, and the confirmation says where it moved from.
 - Admin page: all bookings sorted by date, cancel with confirmation, optional view of cancelled ones.
 - Works on phones: the calendar, slot grid and admin table all adapt.
 
@@ -28,8 +29,9 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 - **Slot logic is separate from the UI** (`src/lib/slots.js`) and covered by tests. A slot is free only if the whole treatment fits before closing and does not overlap another booking. Back-to-back bookings are allowed.
 - **Dates are local `YYYY-MM-DD` strings**, not UTC timestamps, to avoid off-by-one-day bugs.
 - **Availability is checked again on save**, so two tabs cannot book the same slot.
+- **Rescheduling is a pure function** (`src/lib/reschedule.js`) with its own tests: it keeps the reference and the treatment length, refuses a time that clashes with another booking, refuses a cancelled booking, leaves the booking's own old slot free to keep, and records the move in a `changes` history instead of overwriting the past.
 - **Egyptian phone validation** accepts `010...`, `+20 10...` and `0020...` formats and stores one normalized form.
-- **Cancelling keeps the record** (status `cancelled`) and frees the slot.
+- **Cancelling keeps the record** (status `cancelled`) and frees the slot. A cancelled booking cannot be moved; the page says so and offers a new booking.
 - **Clinic content lives in one file** (`src/data/clinic.js`), so reusing the app for another clinic is mostly editing that file.
 
 ## Tradeoffs and what I would do next
@@ -37,6 +39,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 - **Data is stored in the browser (localStorage).** Fine for a demo, but bookings are not shared between devices. A real version needs a backend (for example Supabase or a Node API) so the clinic sees patients' bookings.
 - **The admin page has no login.** A real version needs authentication and server-side checks.
 - **No SMS or WhatsApp reminders.** The obvious next feature for reducing no-shows.
+- **Moves are unlimited and unlogged beyond the booking itself.** A real clinic would cap how close to the appointment a patient can move it, and keep an audit trail staff can see.
 - **One dentist, one chair.** Multiple dentists would mean availability per dentist.
 - **Treatment lengths are my guesses.** Before building more, I would ask a real clinic how long each treatment actually takes and how often it runs late, then add a buffer between bookings so one delay does not push back the whole day.
 
@@ -45,7 +48,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # slot and validation tests
+npm test         # slot, reschedule and validation tests
 npm run build
 ```
 
@@ -53,8 +56,8 @@ npm run build
 
 ```
 src/
-  pages/        Home, Booking, Confirmation, Admin
+  pages/        Home, Booking, Confirmation, Reschedule, Admin
   components/   Calendar, SlotPicker, BookingForm, layout
-  lib/          slots, dates, validation, storage, reference (+ tests)
+  lib/          slots, reschedule, errors, dates, validation, storage, reference (+ tests)
   data/         clinic details and services
 ```

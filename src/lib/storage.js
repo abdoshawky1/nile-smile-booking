@@ -1,4 +1,8 @@
 import { isSlotFree } from './slots.js';
+import { reschedule } from './reschedule.js';
+import { SlotTakenError } from './errors.js';
+
+export { SlotTakenError };
 
 const KEY = 'clinic.bookings.v1';
 
@@ -14,8 +18,6 @@ function write(bookings) {
   localStorage.setItem(KEY, JSON.stringify(bookings));
 }
 
-export class SlotTakenError extends Error {}
-
 // Re-checks availability against fresh data at save time. The UI already hides
 // taken slots, but another tab could have booked it since the page loaded.
 export function saveBooking(booking) {
@@ -25,6 +27,14 @@ export function saveBooking(booking) {
     throw new SlotTakenError('That time was just taken. Please pick another slot.');
   }
   write([...all, booking]);
+  return booking;
+}
+
+// Moves a booking, keeping its reference and appending to its change history.
+// Same fresh-data check as saveBooking: the slot list on screen can be stale.
+export function rescheduleBooking(reference, { date, startMin }) {
+  const { bookings, booking } = reschedule(getBookings(), reference, { date, startMin });
+  write(bookings);
   return booking;
 }
 

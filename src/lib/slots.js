@@ -26,11 +26,17 @@ function overlaps(startA, endA, startB, endB) {
  * @param {number} durationMin  length of the chosen service
  * @param {Array<{date, startMin, durationMin}>} bookings  existing bookings
  * @param {Date} [now]  injectable so tests do not depend on the clock
+ * @param {{ignoreReference?: string}} [options]  leave one booking out of the
+ *   busy list, so a patient moving their own appointment can keep its time
+ *   (or move it by 30 minutes without blocking themselves)
  */
-export function getSlotsForDay(dateKey, durationMin, bookings, now = new Date()) {
+export function getSlotsForDay(dateKey, durationMin, bookings, now = new Date(), options = {}) {
   if (isClosedDay(dateKey)) return [];
 
-  const dayBookings = bookings.filter((b) => b.date === dateKey);
+  const { ignoreReference } = options;
+  const dayBookings = bookings.filter(
+    (b) => b.date === dateKey && (ignoreReference === undefined || b.reference !== ignoreReference)
+  );
   const isToday = dateKey === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
@@ -44,7 +50,7 @@ export function getSlotsForDay(dateKey, durationMin, bookings, now = new Date())
   return slots;
 }
 
-export function isSlotFree(dateKey, startMin, durationMin, bookings, now = new Date()) {
-  return getSlotsForDay(dateKey, durationMin, bookings, now)
+export function isSlotFree(dateKey, startMin, durationMin, bookings, now = new Date(), options = {}) {
+  return getSlotsForDay(dateKey, durationMin, bookings, now, options)
     .some((s) => s.startMin === startMin && s.available);
 }
