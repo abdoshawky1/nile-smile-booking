@@ -28,6 +28,14 @@ export function formatLongDate(key) {
   });
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// 2026-12-07 -> '7 Dec', for places where the full date is too long (table cells).
+export function formatShortDate(key) {
+  const date = fromDateKey(key);
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
 // 14:30 -> '2:30 PM'
 export function formatMinutes(minutes) {
   const h24 = Math.floor(minutes / 60);

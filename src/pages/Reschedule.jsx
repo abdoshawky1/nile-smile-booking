@@ -5,7 +5,8 @@ import { getSlotsForDay } from '../lib/slots.js';
 import { formatLongDate, formatMinutes } from '../lib/dates.js';
 import { useBookings } from '../hooks/useBookings.js';
 import { rescheduleBooking } from '../lib/storage.js';
-import { BookingCancelledError, SlotTakenError } from '../lib/errors.js';
+import { BookingCancelledError, MoveTooLateError, SlotTakenError } from '../lib/errors.js';
+import { MOVE_CUTOFF_HOURS, moveWindow } from '../lib/reschedule.js';
 import Calendar from '../components/Calendar.jsx';
 import SlotPicker from '../components/SlotPicker.jsx';
 
@@ -21,6 +22,7 @@ export default function Reschedule() {
 
   const booking = bookings.find((b) => b.reference === reference);
   const service = booking ? services.find((s) => s.id === booking.serviceId) : null;
+  const window = booking ? moveWindow(booking) : null;
 
   // The booking's own slot is left out of the busy list, so it can stay put or
   // shift by half an hour without blocking itself.
@@ -60,6 +62,37 @@ export default function Reschedule() {
     );
   }
 
+  // Too late to move it online: say so plainly and send them to the phone,
+  // instead of showing a calendar that would refuse the move at the end.
+  if (!window.allowed) {
+    const started = window.reason === 'started';
+    return (
+      <section className="section">
+        <div className="container booking">
+          <h1>{started ? 'This appointment has already started' : 'Too close to move it online'}</h1>
+          <p className="muted">
+            {started
+              ? `Reference ${booking.reference} was ${formatLongDate(booking.date)} at ${formatMinutes(booking.startMin)}, which is in the past. You can book a new appointment, or call ${clinic.phone}.`
+              : `Appointments can be moved up to ${MOVE_CUTOFF_HOURS} hours before they start. Yours starts ${formatLongDate(booking.date)} at ${formatMinutes(booking.startMin)}, so call ${clinic.phone} and the clinic will move it for you.`}
+          </p>
+          <div className="btn-row">
+            {started ? (
+              <>
+                <Link to="/book" className="btn">Book a new appointment</Link>
+                <Link to={`/confirmation/${booking.reference}`} className="btn btn-outline">Back to the booking</Link>
+              </>
+            ) : (
+              <>
+                <Link to={`/confirmation/${booking.reference}`} className="btn">Back to the booking</Link>
+                <a className="btn btn-outline" href={`tel:${clinic.phone.replace(/[^\d+]/g, '')}`}>Call the clinic</a>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const unchanged = date === booking.date && startMin === booking.startMin;
 
   function confirmMove() {
@@ -67,7 +100,7 @@ export default function Reschedule() {
       rescheduleBooking(booking.reference, { date, startMin });
       navigate(`/confirmation/${booking.reference}?moved=1`);
     } catch (err) {
-      if (err instanceof SlotTakenError || err instanceof BookingCancelledError) {
+      if (err instanceof SlotTakenError || err instanceof BookingCancelledError || err instanceof MoveTooLateError) {
         setError(err.message);
         setStartMin(null);
         refresh();
@@ -124,7 +157,7 @@ export default function Reschedule() {
           </div>
         )}
 
-        {!date && <p className="muted">Pick a date to see the free times. Need to cancel instead? Call {clinic.phone}.</p>}
+        {!date && <p className="muted">Pick a date to see the free times. Appointments can be moved up to {MOVE_CUTOFF_HOURS} hours before they start; after that, call {clinic.phone}.</p>}
       </div>
     </section>
   );

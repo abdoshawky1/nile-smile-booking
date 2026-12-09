@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { services } from '../data/clinic.js';
 import { useBookings } from '../hooks/useBookings.js';
 import { cancelBooking } from '../lib/storage.js';
-import { formatLongDate, formatMinutes } from '../lib/dates.js';
+import { formatLongDate, formatMinutes, formatShortDate } from '../lib/dates.js';
 
 const serviceName = (id) => services.find((s) => s.id === id)?.name ?? id;
 
@@ -49,7 +49,20 @@ export default function Admin() {
                   <tr key={b.reference} className={b.status === 'cancelled' ? 'is-cancelled' : ''}>
                     <td data-label="Date">{formatLongDate(b.date)}</td>
                     <td data-label="Time">{formatMinutes(b.startMin)}</td>
-                    <td data-label="Patient"><div>{b.name}<br /><small className="muted">{b.reference}</small></div></td>
+                    <td data-label="Patient">
+                      <div>
+                        {b.name}
+                        <br /><small className="muted">{b.reference}</small>
+                        {b.changes?.length > 0 && (
+                          <>
+                            <br />
+                            <small className="moved">
+                              moved from {formatShortDate(b.changes.at(-1).from.date)}, {formatMinutes(b.changes.at(-1).from.startMin)}
+                            </small>
+                          </>
+                        )}
+                      </div>
+                    </td>
                     <td data-label="Phone">{b.phone}</td>
                     <td data-label="Service">{serviceName(b.serviceId)}</td>
                     <td data-label="Status">{b.status}</td>

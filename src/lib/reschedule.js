@@ -1,5 +1,28 @@
 import { isSlotFree } from './slots.js';
-import { BookingCancelledError, BookingNotFoundError, SlotTakenError } from './errors.js';
+import { BookingCancelledError, BookingNotFoundError, MoveTooLateError, SlotTakenError } from './errors.js';
+
+// How much notice the clinic needs to refill a slot. Inside this window the
+// patient has to call, which is what the page tells them.
+export const MOVE_CUTOFF_HOURS = 2;
+
+// When the appointment starts, from its local date key and start minute.
+export function startsAt(booking) {
+  const [y, m, d] = booking.date.split('-').map(Number);
+  return new Date(y, m - 1, d, 0, booking.startMin);
+}
+
+/**
+ * Whether a booking can still be moved online.
+ *
+ * @returns {{allowed: boolean, reason?: 'started'|'too-late', cutoff?: Date}}
+ */
+export function moveWindow(booking, now = new Date()) {
+  const start = startsAt(booking);
+  const cutoff = new Date(start.getTime() - MOVE_CUTOFF_HOURS * 60 * 60 * 1000);
+  if (now >= start) return { allowed: false, reason: 'started', cutoff };
+  if (now > cutoff) return { allowed: false, reason: 'too-late', cutoff };
+  return { allowed: true, cutoff };
+}
 
 /**
  * Move an existing booking to another date and/or time, keeping its reference.
@@ -19,6 +42,16 @@ export function reschedule(bookings, reference, { date, startMin }, now = new Da
   // Picking the slot it already has is not a change: no write, no history entry.
   if (current.date === date && current.startMin === startMin) {
     return { bookings, booking: current };
+  }
+
+  // Too close to the appointment the clinic has to do it by hand.
+  const window = moveWindow(current, now);
+  if (!window.allowed) {
+    throw new MoveTooLateError(
+      window.reason === 'started'
+        ? 'That appointment has already started, so it cannot be moved.'
+        : `Appointments can be moved up to ${MOVE_CUTOFF_HOURS} hours before they start. Call the clinic and they will move it for you.`,
+    );
   }
 
   // Its own old slot must not block it; every other active booking still does.

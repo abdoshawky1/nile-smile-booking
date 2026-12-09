@@ -3,3 +3,4 @@
 export class SlotTakenError extends Error {}
 export class BookingNotFoundError extends Error {}
 export class BookingCancelledError extends Error {}
+export class MoveTooLateError extends Error {}
