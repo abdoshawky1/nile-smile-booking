@@ -20,7 +20,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 - Booking: choose a service, pick a date, pick an available time, enter name and Egyptian mobile number.
 - Confirmation page with a reference number (e.g. `NSD-687Z3H`).
 - **Change the time:** from the confirmation page, pick a new date and slot. The reference stays the same, the old time is freed, and the confirmation says where it moved from. Up to two hours before the appointment; after that the page says to call the clinic, and an appointment that has started cannot be moved at all.
-- Admin page: all bookings sorted by date, cancel with confirmation, optional view of cancelled ones.
+- Admin page: all bookings sorted by date, a search box (reference, name or phone) and Today / Upcoming / Past filters, cancel with confirmation, optional view of cancelled ones.
 - Works on phones: the calendar, slot grid and admin table all adapt.
 
 ## How it works
@@ -32,13 +32,14 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 - **Rescheduling is a pure function** (`src/lib/reschedule.js`) with its own tests: it keeps the reference and the treatment length, refuses a time that clashes with another booking, refuses a cancelled booking, leaves the booking's own old slot free to keep, refuses a move inside the two-hour notice window or after the appointment has started, and records the move in a `changes` history instead of overwriting the past.
 - **Egyptian phone validation** accepts `010...`, `+20 10...` and `0020...` formats and stores one normalized form.
 - **Cancelling keeps the record** (status `cancelled`) and frees the slot. A cancelled booking cannot be moved; the page says so and offers a new booking.
+- **Finding a booking at the desk** (`src/lib/find.js`): one pure filter behind the search box and the date scope. Phone matching compares digits only, so a number stored as `010 1234 5678` still matches `0101234`, and a two-digit search is treated as too loose to be a phone search.
 - **The admin table shows a moved booking** with the time it came from (`moved from 7 Dec, 10:00 AM`), read from the same `changes` history, so the clinic can see what changed without opening anything.
 - **Clinic content lives in one file** (`src/data/clinic.js`), so reusing the app for another clinic is mostly editing that file.
 
 ## Tradeoffs and what I would do next
 
 - **Data is stored in the browser (localStorage).** Fine for a demo, but bookings are not shared between devices. A real version needs a backend (for example Supabase or a Node API) so the clinic sees patients' bookings.
-- **The admin page has no login.** A real version needs authentication and server-side checks.
+- **The admin page has no login, and its search runs in the browser.** It can only find bookings this device holds. A real version needs authentication, server-side checks and a server-side search.
 - **No SMS or WhatsApp reminders.** The obvious next feature for reducing no-shows.
 - **Moves are capped and kept on the booking, not in an audit log.** There is no clinic-wide record of who moved what, and nobody is notified when a patient moves an appointment. A real clinic would want both, plus a reminder so a moved booking does not become a missed one.
 - **One dentist, one chair.** Multiple dentists would mean availability per dentist.
@@ -49,7 +50,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # slot, reschedule and validation tests
+npm test         # slot, reschedule, find and validation tests
 npm run build
 ```
 

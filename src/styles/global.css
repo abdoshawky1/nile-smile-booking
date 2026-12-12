@@ -111,6 +111,11 @@ select { width: 100%; padding: .75rem; font: inherit; border: 1px solid var(--bo
 .details dd { margin: 0; text-align: right; }
 .check { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; }
 .table-wrap { overflow-x: auto; }
+.filters { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.filters input, .filters select { padding: .7rem .8rem; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.filters input[type="search"] { flex: 1; min-width: 220px; }
+.filters select { width: auto; }
+.filters .check { margin-left: 0; white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; min-width: 640px; }
 th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .is-cancelled { color: var(--muted); text-decoration: line-through; }
