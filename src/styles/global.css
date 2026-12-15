@@ -32,7 +32,7 @@ nav { display: flex; align-items: center; gap: 1.1rem; }
 nav a:not(.btn) { color: var(--muted); text-decoration: none; font-weight: 500; }
 nav a.active { color: var(--brand); }
 
-.btn { display: inline-block; padding: .8rem 1.4rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; border: 2px solid var(--brand); cursor: pointer; }
+.btn { display: inline-block; padding: .8rem 1.4rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; border: 2px solid var(--brand); cursor: pointer; font: inherit; font-weight: 600; }
 .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 .btn-small { padding: .4rem 1rem; }
 .btn-outline { background: transparent; color: var(--brand); }
