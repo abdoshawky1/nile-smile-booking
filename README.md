@@ -40,7 +40,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 
 - **Data is stored in the browser (localStorage).** Fine for a demo, but bookings are not shared between devices. A real version needs a backend (for example Supabase or a Node API) so the clinic sees patients' bookings.
 - **The admin page has no login, and its search runs in the browser.** It can only find bookings this device holds. A real version needs authentication, server-side checks and a server-side search.
-- **No SMS or WhatsApp reminders.** The obvious next feature for reducing no-shows.
+- **No SMS or WhatsApp reminders.** The obvious next feature for reducing no-shows. The confirmation page does offer an "Add to calendar" .ics file, but that relies on the patient adding it and their calendar alerting them; it is not a reminder the clinic controls. The file does not update if the booking is later moved, so the patient would need to download it again.
 - **Moves are capped and kept on the booking, not in an audit log.** There is no clinic-wide record of who moved what, and nobody is notified when a patient moves an appointment. A real clinic would want both, plus a reminder so a moved booking does not become a missed one.
 - **One dentist, one chair.** Multiple dentists would mean availability per dentist.
 - **Treatment lengths are my guesses.** Before building more, I would ask a real clinic how long each treatment actually takes and how often it runs late, then add a buffer between bookings so one delay does not push back the whole day.
@@ -50,7 +50,7 @@ Small clinics often take bookings by phone or WhatsApp. That means missed calls,
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # slot, reschedule, find and validation tests
+npm test         # slot, reschedule, find, calendar file and validation tests
 npm run build
 ```
 
@@ -60,6 +60,6 @@ npm run build
 src/
   pages/        Home, Booking, Confirmation, Reschedule, Admin
   components/   Calendar, SlotPicker, BookingForm, layout
-  lib/          slots, reschedule, errors, dates, validation, storage, reference (+ tests)
+  lib/          slots, reschedule, errors, dates, validation, storage, reference, ics (+ tests)
   data/         clinic details and services
 ```

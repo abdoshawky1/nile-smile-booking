@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { clinic, services, formatPrice } from '../data/clinic.js';
 import { findBooking } from '../lib/storage.js';
 import { formatLongDate, formatMinutes } from '../lib/dates.js';
+import { buildIcs } from '../lib/ics.js';
 
 export default function Confirmation() {
   const { reference } = useParams();
@@ -31,6 +32,17 @@ export default function Confirmation() {
   const cancelled = booking.status === 'cancelled';
   const lastMove = booking.changes?.at(-1);
 
+  // A Blob download keeps this working with no server: the file is built here.
+  function downloadCalendarFile() {
+    const ics = buildIcs({ booking, service, clinic });
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${booking.reference}.ics`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section className="section">
       <div className="container booking">
@@ -52,6 +64,7 @@ export default function Confirmation() {
         <p className="muted">Need to change something? You can move it yourself below, or call {clinic.phone} and quote your reference.</p>
         <div className="btn-row">
           {!cancelled && <Link to={`/reschedule/${booking.reference}`} className="btn">Change the time</Link>}
+          {!cancelled && <button type="button" className="btn btn-outline" onClick={downloadCalendarFile}>Add to calendar</button>}
           <Link to="/" className="btn btn-outline">Back to home</Link>
         </div>
       </div>
